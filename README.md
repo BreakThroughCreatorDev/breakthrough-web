@@ -10,7 +10,7 @@ Next.js 15 (App Router) + Framer Motion. Dark "Ocean" theme based on template 01
 ## Where to edit
 - `lib/content.js`: all text, services, works, and contact details (email, phone and address are placeholders)
 - `app/globals.css`: brand colours in `:root` (`--accent`, `--blue`, `--bg`, …)
-- `components/Logo.js` + `app/icon.svg`: logo (currently a placeholder "B" mark)
+- `components/Logo.js`: header/footer logo (`public/logo-dark.svg`, white lettering for the dark site). Originals: `public/logo.svg` (full logo) and `public/logo-icon.svg` (round icon). Favicon: `app/icon.svg`
 - `lib/content.js` → `works`: replace the placeholder showcase projects with real ones
 
 ## Pages
