@@ -2,7 +2,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import Icon from './Icons';
-import { site } from '@/lib/content';
 
 const interests = ['Branding', 'Digital Marketing', 'Brand Activation', 'Website', 'Mobile App', 'E-Commerce', 'Cloud & Email'];
 
@@ -11,23 +10,43 @@ export default function ContactForm() {
   const [picked, setPicked] = useState([]);
   const [errors, setErrors] = useState({});
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [serverError, setServerError] = useState('');
+  const [honeypot, setHoneypot] = useState('');
 
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const toggle = (i) => setPicked((p) => (p.includes(i) ? p.filter((x) => x !== i) : [...p, i]));
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     const er = {};
     if (!form.name.trim()) er.name = 'Please enter your name';
     if (!/\S+@\S+\.\S+/.test(form.email)) er.email = 'Please enter a valid email';
     if (form.message.trim().length < 10) er.message = 'Tell us a little more (10+ characters)';
     setErrors(er);
+    setServerError('');
     if (Object.keys(er).length) return;
 
-    // No backend yet: open the visitor's email app with the enquiry pre-filled.
-    const body = `Name: ${form.name}\nEmail: ${form.email}\nPhone: ${form.phone}\nCompany: ${form.company}\nInterested in: ${picked.join(', ') || '-'}\n\n${form.message}`;
-    window.location.href = `mailto:${site.contact.email}?subject=${encodeURIComponent('New project enquiry from ' + form.name)}&body=${encodeURIComponent(body)}`;
-    setSent(true);
+    setSending(true);
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, interests: picked, website: honeypot }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        setSent(true);
+      } else if (data.errors) {
+        setErrors(data.errors);
+      } else {
+        setServerError(data.error || 'Something went wrong. Please try again.');
+      }
+    } catch {
+      setServerError('Network error. Please check your connection and try again.');
+    } finally {
+      setSending(false);
+    }
   };
 
   const Field = ({ k, label, type = 'text', area, ...rest }) => (
@@ -47,8 +66,8 @@ export default function ContactForm() {
               <Icon name="check" size={34} />
             </motion.div>
             <h3 style={{ fontSize: 28, marginBottom: 10 }}>Thank you, {form.name.split(' ')[0]}!</h3>
-            <p className="muted">Your email app should open with your enquiry ready to send. We look forward to creating something remarkable together.</p>
-            <button className="btn btn-ghost btn-sm" style={{ marginTop: 24 }} onClick={() => setSent(false)}>Send another message</button>
+            <p className="muted">Your message has been sent. Our team will get back to you shortly. We look forward to creating something remarkable together.</p>
+            <button className="btn btn-ghost btn-sm" style={{ marginTop: 24 }} onClick={() => { setSent(false); setForm({ name: '', email: '', phone: '', company: '', message: '' }); setPicked([]); }}>Send another message</button>
           </motion.div>
         ) : (
           <motion.form key="form" onSubmit={submit} noValidate initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -73,8 +92,10 @@ export default function ContactForm() {
               </div>
             </div>
             {Field({ k: 'message', label: 'Project details *', area: true, placeholder: 'Tell us about your goals, timeline and budget…' })}
-            <button type="submit" className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
-              Send Message <Icon name="send" size={18} className="arrow" />
+            <input type="text" name="website" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
+            {serverError && <p className="err" role="alert" style={{ color: '#fca5a5', marginBottom: 14 }}>{serverError}</p>}
+            <button type="submit" className="btn btn-primary" disabled={sending} style={{ width: '100%', justifyContent: 'center', opacity: sending ? 0.7 : 1 }}>
+              {sending ? 'Sending…' : <>Send Message <Icon name="send" size={18} className="arrow" /></>}
             </button>
           </motion.form>
         )}
