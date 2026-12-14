@@ -1,11 +1,13 @@
 import { PageHero, WorksGrid, CTA } from '@/components/Sections';
+import { getProjects } from '@/lib/projects';
 
 export const metadata = {
   title: 'Works',
   description: 'Selected branding, website, social campaign, packaging and exhibition projects by BREAKTHROUGH.',
 };
 
-export default function WorksPage() {
+export default async function WorksPage() {
+  const projects = await getProjects();
   return (
     <>
       <PageHero
@@ -16,7 +18,7 @@ export default function WorksPage() {
       />
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="container">
-          <WorksGrid filters />
+          <WorksGrid projects={projects} filters />
         </div>
       </section>
       <CTA />

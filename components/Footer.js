@@ -52,8 +52,14 @@ export default function Footer() {
             <h5>Get in touch</h5>
             <ul>
               <li><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></li>
-              <li><a href={`tel:${site.contact.phone.replace(/\s/g, '')}`}>{site.contact.phone}</a></li>
-              <li><span className="muted" style={{ fontSize: 14 }}>{site.contact.address}</span></li>
+              {site.contact.phones.map((p) => (
+                <li key={p}><a href={`tel:${p.replace(/\s/g, '')}`}>{p}</a></li>
+              ))}
+              <li>
+                <a href={site.contact.mapUrl} target="_blank" rel="noopener noreferrer" className="muted" style={{ fontSize: 14 }}>
+                  {site.contact.address.join(', ')}
+                </a>
+              </li>
             </ul>
             <h5 style={{ marginTop: 28 }}>Newsletter</h5>
             {done ? (

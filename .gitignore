@@ -4,3 +4,7 @@ out
 .env*
 *.log
 !.env.example
+.next-build
+
+# cPanel package output (node scripts/package-cpanel.mjs)
+/deploy

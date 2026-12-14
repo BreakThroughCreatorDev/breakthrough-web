@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion'
 import Icon from './Icons';
 import WorkArt from './WorkArt';
 import { Reveal, Stagger, StaggerItem, Counter } from './Reveal';
-import { about, why, pillars, works, approach, mission, vision, values, cta } from '@/lib/content';
+import { about, why, pillars, approach, mission, vision, values, cta } from '@/lib/content';
 
 const EASE = [0.22, 1, 0.36, 1];
 
@@ -171,11 +171,22 @@ export function ServicePillars() {
   );
 }
 
-export function WorksGrid({ limit, filters = false }) {
+// Project cover: the uploaded image if there is one, otherwise the generated placeholder artwork.
+function WorkCover({ w, large = false }) {
+  if (w.image) {
+    return <img src={large ? w.imageLarge : w.image} alt={w.imageAlt} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />;
+  }
+  return <WorkArt art={w.art} cat={w.cat} id={large ? `m-${w.id}` : w.id} />;
+}
+
+export function WorksGrid({ projects = [], limit, filters = false }) {
+  const works = projects;
   const cats = ['All', ...Array.from(new Set(works.map((w) => w.cat)))];
   const [cat, setCat] = useState('All');
   const [open, setOpen] = useState(null);
   const list = works.filter((w) => cat === 'All' || w.cat === cat).slice(0, limit || works.length);
+
+  if (!works.length) return <p className="muted" style={{ textAlign: 'center', padding: '40px 0' }}>New projects are coming soon.</p>;
 
   return (
     <>
@@ -205,7 +216,7 @@ export function WorksGrid({ limit, filters = false }) {
               style={{ textAlign: 'left', padding: 0, background: 'none' }}
               aria-label={`${w.title}: view details`}
             >
-              <div className="work-art"><WorkArt art={w.art} cat={w.cat} id={w.id} /></div>
+              <div className="work-art"><WorkCover w={w} /></div>
               <span className="work-view"><Icon name="arrowUpRight" size={18} /></span>
               <span className="work-pill">{w.cat}</span>
               <div className="work-body">
@@ -233,15 +244,16 @@ export function WorksGrid({ limit, filters = false }) {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="modal-art">
-                <WorkArt art={open.art} cat={open.cat} id={`m${open.id}`} />
+                <WorkCover w={open} large />
                 <button className="modal-close" aria-label="Close" onClick={() => setOpen(null)}><Icon name="close" size={18} /></button>
               </div>
               <div className="modal-body">
                 <span className="eyebrow">{open.cat}</span>
                 <h3>{open.title}</h3>
-                <p>{open.desc} Full case study coming soon. Want results like this for your brand?</p>
-                <div style={{ marginTop: 22 }}>
-                  <Link href="/connect" className="btn btn-primary btn-sm">Start Your Project <Icon name="arrow" size={16} className="arrow" /></Link>
+                <p>{open.desc}</p>
+                <div style={{ marginTop: 22, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+                  <Link href={`/works/${open.slug}`} className="btn btn-primary btn-sm">View Project <Icon name="arrow" size={16} className="arrow" /></Link>
+                  <Link href="/connect" className="btn btn-ghost btn-sm">Start Your Project</Link>
                 </div>
               </div>
             </motion.div>
@@ -252,7 +264,7 @@ export function WorksGrid({ limit, filters = false }) {
   );
 }
 
-export function SelectedWorks() {
+export function SelectedWorks({ projects = [] }) {
   return (
     <section className="section section-alt">
       <div className="container">
@@ -263,7 +275,7 @@ export function SelectedWorks() {
           </div>
           <Reveal delay={0.1}><Link href="/works" className="btn btn-ghost">View All Works <Icon name="arrow" size={18} className="arrow" /></Link></Reveal>
         </div>
-        <WorksGrid limit={5} />
+        <WorksGrid projects={projects} limit={5} />
       </div>
     </section>
   );

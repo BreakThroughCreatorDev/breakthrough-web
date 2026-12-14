@@ -53,7 +53,7 @@ ${rows.map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#666">${k}</
   try {
     await saveEnquiry({ ...data, source: 'website-contact-form' });
   } catch (err) {
-    console.error('[api/contact] could not save enquiry to MongoDB:', err.message);
+    console.error('[api/contact] could not save enquiry to the database:', err.message);
   }
 
   try {

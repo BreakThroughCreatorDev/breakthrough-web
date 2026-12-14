@@ -10,10 +10,27 @@ export const metadata = {
 };
 
 export default function ConnectPage() {
+  const { email, phones, address, mapUrl, mapEmbed } = site.contact;
   const items = [
-    { icon: 'mail', label: 'Email us', value: site.contact.email, href: `mailto:${site.contact.email}` },
-    { icon: 'phone', label: 'Call us', value: site.contact.phone, href: `tel:${site.contact.phone.replace(/\s/g, '')}` },
-    { icon: 'pin', label: 'Visit us', value: site.contact.address },
+    { icon: 'mail', label: 'Email us', value: email, href: `mailto:${email}` },
+    {
+      icon: 'phone',
+      label: 'Call us',
+      // Two numbers, each its own link, so the card itself isn't a link.
+      value: phones.map((p, i) => (
+        <span key={p}>
+          {i > 0 && <br />}
+          <a href={`tel:${p.replace(/\s/g, '')}`}>{p}</a>
+        </span>
+      )),
+    },
+    {
+      icon: 'pin',
+      label: 'Visit us',
+      value: address.map((line, i) => <span key={line}>{i > 0 && <br />}{line}</span>),
+      href: mapUrl,
+      external: true,
+    },
   ];
   return (
     <>
@@ -35,7 +52,11 @@ export default function ConnectPage() {
               );
               return (
                 <Reveal key={it.label} delay={i * 0.08}>
-                  {it.href ? <a href={it.href} className="info-card">{inner}</a> : <div className="info-card">{inner}</div>}
+                  {it.href ? (
+                    <a href={it.href} className="info-card" {...(it.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{inner}</a>
+                  ) : (
+                    <div className="info-card">{inner}</div>
+                  )}
                 </Reveal>
               );
             })}
@@ -48,6 +69,18 @@ export default function ConnectPage() {
             </Reveal>
           </div>
           <Reveal delay={0.1}><ContactForm /></Reveal>
+        </div>
+        <div className="container">
+          <Reveal className="map-card">
+            <iframe
+              src={mapEmbed}
+              title="BREAKTHROUGH office location on Google Maps"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
+            <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-sm map-open">Open in Google Maps</a>
+          </Reveal>
         </div>
       </section>
     </>

@@ -1,0 +1,3 @@
+# The admin panel and API are deployed separately, not with the website.
+admin-frontend
+admin-backend
