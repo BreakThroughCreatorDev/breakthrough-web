@@ -172,18 +172,35 @@ export function ServicePillars() {
 }
 
 // Project cover: the uploaded image if there is one, otherwise the generated placeholder artwork.
-function WorkCover({ w, large = false }) {
+function WorkCover({ w }) {
   if (w.image) {
-    return <img src={large ? w.imageLarge : w.image} alt={w.imageAlt} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />;
+    return <img src={w.image} alt={w.imageAlt} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />;
   }
-  return <WorkArt art={w.art} cat={w.cat} id={large ? `m-${w.id}` : w.id} />;
+  return <WorkArt art={w.art} cat={w.cat} id={w.id} />;
 }
 
+const MotionLink = motion.create(Link);
+
+// Small popup over a card on hover or keyboard focus. Only the basics; empty details are left out.
+function WorkPopup({ w }) {
+  const facts = [['Category', w.cat], ['Client', w.client], ['Duration', w.duration], ['Year', w.year]].filter(([, v]) => v);
+  return (
+    <div className="work-popup" aria-hidden="true">
+      <strong>{w.title}</strong>
+      <dl>
+        {facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+      <span className="work-more">View full details <Icon name="arrow" size={16} /></span>
+    </div>
+  );
+}
+
+// Project cards: picture, category, name, duration and year, plus the hover popup.
+// Everything else is on the project's own page.
 export function WorksGrid({ projects = [], limit, filters = false }) {
   const works = projects;
   const cats = ['All', ...Array.from(new Set(works.map((w) => w.cat)))];
   const [cat, setCat] = useState('All');
-  const [open, setOpen] = useState(null);
   const list = works.filter((w) => cat === 'All' || w.cat === cat).slice(0, limit || works.length);
 
   if (!works.length) return <p className="muted" style={{ textAlign: 'center', padding: '40px 0' }}>New projects are coming soon.</p>;
@@ -203,7 +220,8 @@ export function WorksGrid({ projects = [], limit, filters = false }) {
       <motion.div layout className="works-grid">
         <AnimatePresence mode="popLayout">
           {list.map((w, i) => (
-            <motion.button
+            <MotionLink
+              href={`/works/${w.slug}`}
               layout
               key={w.id}
               className={`work ${w.size === 'tall' && cat === 'All' ? 'tall' : ''}`}
@@ -212,54 +230,23 @@ export function WorksGrid({ projects = [], limit, filters = false }) {
               exit={{ opacity: 0, scale: 0.9 }}
               viewport={{ once: true, margin: '-40px' }}
               transition={{ duration: 0.6, ease: EASE, delay: (i % 3) * 0.06 }}
-              onClick={() => setOpen(w)}
-              style={{ textAlign: 'left', padding: 0, background: 'none' }}
-              aria-label={`${w.title}: view details`}
             >
               <div className="work-art"><WorkCover w={w} /></div>
-              <span className="work-view"><Icon name="arrowUpRight" size={18} /></span>
               <span className="work-pill">{w.cat}</span>
               <div className="work-body">
-                <small>{w.cat}</small>
                 <h3>{w.title}</h3>
-                <p>{w.desc}</p>
+                {(w.duration || w.year) && (
+                  <div className="work-meta">
+                    {w.duration && <span>{w.duration}</span>}
+                    {w.year && <span>{w.year}</span>}
+                  </div>
+                )}
               </div>
-            </motion.button>
+              <WorkPopup w={w} />
+            </MotionLink>
           ))}
         </AnimatePresence>
       </motion.div>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(null)}>
-            <motion.div
-              className="modal"
-              role="dialog"
-              aria-modal="true"
-              aria-label={open.title}
-              initial={{ y: 40, scale: 0.95, opacity: 0 }}
-              animate={{ y: 0, scale: 1, opacity: 1 }}
-              exit={{ y: 30, scale: 0.96, opacity: 0 }}
-              transition={{ duration: 0.45, ease: EASE }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="modal-art">
-                <WorkCover w={open} large />
-                <button className="modal-close" aria-label="Close" onClick={() => setOpen(null)}><Icon name="close" size={18} /></button>
-              </div>
-              <div className="modal-body">
-                <span className="eyebrow">{open.cat}</span>
-                <h3>{open.title}</h3>
-                <p>{open.desc}</p>
-                <div style={{ marginTop: 22, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-                  <Link href={`/works/${open.slug}`} className="btn btn-primary btn-sm">View Project <Icon name="arrow" size={16} className="arrow" /></Link>
-                  <Link href="/connect" className="btn btn-ghost btn-sm">Start Your Project</Link>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </>
   );
 }

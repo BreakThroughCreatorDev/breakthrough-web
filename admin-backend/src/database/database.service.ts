@@ -25,6 +25,8 @@ CREATE TABLE IF NOT EXISTS works (
   cover_image      JSONB,
   gallery          JSONB NOT NULL DEFAULT '[]',
   client           TEXT NOT NULL DEFAULT '',
+  link             TEXT NOT NULL DEFAULT '',
+  duration         TEXT NOT NULL DEFAULT '',
   year             INTEGER,
   services         TEXT[] NOT NULL DEFAULT '{}',
   featured         BOOLEAN NOT NULL DEFAULT false,
@@ -35,6 +37,10 @@ CREATE TABLE IF NOT EXISTS works (
   created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at       TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Columns added after the first release (for databases created before them).
+ALTER TABLE works ADD COLUMN IF NOT EXISTS link TEXT NOT NULL DEFAULT '';
+ALTER TABLE works ADD COLUMN IF NOT EXISTS duration TEXT NOT NULL DEFAULT '';
 
 CREATE INDEX IF NOT EXISTS works_listing_idx ON works (published, sort_order, created_at DESC);
 `;

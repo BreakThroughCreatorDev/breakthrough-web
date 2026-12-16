@@ -14,6 +14,8 @@ export interface Work {
   coverImage: WorkImage | null;
   gallery: WorkImage[];
   client: string;
+  link: string;
+  duration: string;
   year: number | null;
   services: string[];
   featured: boolean;
@@ -35,6 +37,8 @@ export interface WorkInput {
   coverImage: { fileId: string; alt: string } | null;
   gallery: { fileId: string; alt: string }[];
   client: string;
+  link: string;
+  duration: string;
   year: number | null;
   services: string[];
   featured: boolean;

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useAuth } from '../auth';
+import { Logo, ThemeToggle } from '../components/Theme';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -23,8 +24,9 @@ export default function LoginPage() {
 
   return (
     <div className="center-screen">
+      <ThemeToggle className="floating" />
       <form className="card login" onSubmit={submit}>
-        <img src="/logo-dark.svg" alt="BREAKTHROUGH" className="login-logo" />
+        <Logo className="login-logo" />
         <h1>Admin login</h1>
         <p className="muted">Manage the projects shown on the website's Works page.</p>
 

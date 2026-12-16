@@ -17,6 +17,8 @@ export interface WorkRow {
   cover_image: WorkImage | null;
   gallery: WorkImage[];
   client: string;
+  link: string;
+  duration: string;
   year: number | null;
   services: string[];
   featured: boolean;

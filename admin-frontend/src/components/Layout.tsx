@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth';
+import { Logo, ThemeToggle } from './Theme';
 
 // Public website. If not set at build time and the panel runs on admin.<domain>, link to <domain>.
 const SITE_URL =
@@ -56,7 +57,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     <div className={`app ${open ? 'menu-open' : ''}`}>
       <aside className="sidebar" aria-label="Main menu">
         <div className="sidebar-brand">
-          <img src="/logo-dark.svg" alt="BREAKTHROUGH" />
+          <Logo />
           <span className="brand-tag">Admin</span>
         </div>
 
@@ -101,6 +102,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             <span className="muted">/</span>
             <b>{pageTitle(pathname)}</b>
           </div>
+          <ThemeToggle />
         </header>
         <main className="page">{children}</main>
       </div>

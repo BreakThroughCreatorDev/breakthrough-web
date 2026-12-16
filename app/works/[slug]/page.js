@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CTA } from '@/components/Sections';
 import WorkArt from '@/components/WorkArt';
+import ProjectCarousel from '@/components/ProjectCarousel';
+import Icon from '@/components/Icons';
 import { getProject, getProjects } from '@/lib/projects';
 
 export const revalidate = 60;
@@ -29,10 +31,17 @@ export default async function ProjectPage({ params }) {
   if (!found) notFound();
   const { project: p, next } = found;
   const paragraphs = p.body.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean);
+  // Cover first, then the gallery; skip the cover if it was also added to the gallery.
+  const images = [
+    ...(p.image ? [{ key: 'cover', url: p.imageLarge, alt: p.imageAlt }] : []),
+    ...p.gallery.filter((g) => g.url !== p.imageLarge),
+  ];
   const facts = [
-    ['Category', p.cat],
     ['Client', p.client],
+    ['Category', p.cat],
+    ['Duration', p.duration],
     ['Year', p.year],
+    ['Website', p.link && <a href={p.link} target="_blank" rel="noopener noreferrer">{new URL(p.link).hostname.replace(/^www\./, '')}</a>],
   ].filter(([, v]) => v);
 
   return (
@@ -46,41 +55,39 @@ export default async function ProjectPage({ params }) {
           </div>
           <span className="eyebrow">{p.cat}</span>
           <h1>{p.title}</h1>
-          <p>{p.desc}</p>
+          {p.link && <a href={p.link} target="_blank" rel="noopener noreferrer" className="btn btn-primary">Visit project <Icon name="arrowUpRight" size={18} /></a>}
         </div>
       </section>
 
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="container">
-          <div className="project-cover">
-            {p.image ? <img src={p.imageLarge} alt={p.imageAlt} /> : <WorkArt art={p.art} cat={p.cat} id={`hero-${p.id}`} />}
-          </div>
+          {facts.length > 1 && <dl className="project-facts">
+            {facts.map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>}
 
-          <div className="project-layout">
-            <aside className="project-facts">
-              {facts.map(([k, v]) => (
-                <div key={k}>
-                  <small>{k}</small>
-                  <b>{v}</b>
-                </div>
-              ))}
-              {p.services.length > 0 && (
-                <div>
-                  <small>Services</small>
-                  <div className="tags" style={{ margin: '8px 0 0' }}>
-                    {p.services.map((s) => <span className="tag" key={s}>{s}</span>)}
-                  </div>
-                </div>
-              )}
-            </aside>
-            <div className="project-body">
-              {paragraphs.length ? paragraphs.map((t, i) => <p key={i}>{t}</p>) : <p className="muted">Full case study coming soon.</p>}
+          {images.length > 0
+            ? <ProjectCarousel key={p.id} images={images} title={p.title} />
+            : <div className="project-cover"><WorkArt art={p.art} cat={p.cat} id={`hero-${p.id}`} /></div>}
+
+          <div className="project-section">
+            <h2>Overview</h2>
+            <div className="project-text">
+              <p className="project-lead">{p.desc}</p>
+              {paragraphs.map((t, i) => <p key={i}>{t}</p>)}
             </div>
           </div>
 
-          {p.gallery.length > 0 && (
-            <div className="project-gallery">
-              {p.gallery.map((g) => <img key={g.key} src={g.url} alt={g.alt} loading="lazy" />)}
+          {p.services.length > 0 && (
+            <div className="project-section">
+              <h2>Services delivered</h2>
+              <ul className="project-services">
+                {p.services.map((s) => <li key={s}><Icon name="check" size={18} />{s}</li>)}
+              </ul>
             </div>
           )}
 

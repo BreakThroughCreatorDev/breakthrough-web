@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api';
-import { CoverImageField, GalleryField, type FormImage } from '../components/ImageFields';
+import { CoverImageField, GalleryField, MAX_GALLERY, type FormImage } from '../components/ImageFields';
 import type { Work, WorkInput, WorksMeta } from '../types';
 
 const slugify = (s: string) =>
@@ -9,6 +9,12 @@ const slugify = (s: string) =>
 
 // While typing: keep only allowed characters but let the user type dashes freely.
 const cleanSlugInput = (s: string) => s.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/-{2,}/g, '-').slice(0, 80);
+
+// Lets people type "example.com": https:// is added when no protocol is given.
+const fullUrl = (s: string) => {
+  const v = s.trim();
+  return !v || /^[a-z][a-z0-9+.-]*:/i.test(v) ? v : `https://${v}`;
+};
 
 interface FormState {
   title: string;
@@ -19,6 +25,8 @@ interface FormState {
   coverImage: FormImage | null;
   gallery: FormImage[];
   client: string;
+  link: string;
+  duration: string;
   year: string;
   services: string;
   featured: boolean;
@@ -30,12 +38,12 @@ interface FormState {
 
 const empty: FormState = {
   title: '', slug: '', category: '', summary: '', body: '', coverImage: null, gallery: [],
-  client: '', year: '', services: '', featured: false, largeTile: false, order: '100', placeholderArt: 'rings', published: true,
+  client: '', link: '', duration: '', year: '', services: '', featured: false, largeTile: false, order: '100', placeholderArt: 'rings', published: true,
 };
 
 const fromWork = (w: Work): FormState => ({
   title: w.title, slug: w.slug, category: w.category, summary: w.summary, body: w.body,
-  coverImage: w.coverImage, gallery: w.gallery, client: w.client, year: w.year ? String(w.year) : '',
+  coverImage: w.coverImage, gallery: w.gallery, client: w.client, link: w.link, duration: w.duration, year: w.year ? String(w.year) : '',
   services: w.services.join(', '), featured: w.featured, largeTile: w.largeTile, order: String(w.order),
   placeholderArt: w.placeholderArt, published: w.published,
 });
@@ -49,6 +57,8 @@ const toInput = (f: FormState): WorkInput => ({
   coverImage: f.coverImage ? { fileId: f.coverImage.fileId, alt: f.coverImage.alt } : null,
   gallery: f.gallery.map((g) => ({ fileId: g.fileId, alt: g.alt })),
   client: f.client.trim(),
+  link: fullUrl(f.link),
+  duration: f.duration.trim(),
   year: f.year ? Number(f.year) : null,
   services: f.services.split(',').map((s) => s.trim()).filter(Boolean),
   featured: f.featured,
@@ -89,6 +99,12 @@ export default function WorkEditPage() {
       if (k === 'title' && !slugTouched) next.slug = slugify(String(v));
       return next;
     });
+  };
+
+  // Appends to the latest gallery, so edits made while files are uploading are kept.
+  const addToGallery = (imgs: FormImage[]) => {
+    setSaved('');
+    setForm((f) => ({ ...f, gallery: [...f.gallery, ...imgs].slice(0, MAX_GALLERY) }));
   };
 
   const submit = async (e: FormEvent) => {
@@ -168,13 +184,31 @@ export default function WorkEditPage() {
                 <span>Client</span>
                 <input value={form.client} onChange={(e) => set('client', e.target.value)} maxLength={120} />
               </label>
+            </div>
+            <div className="row">
+              <label className="field">
+                <span>Duration</span>
+                <input value={form.duration} onChange={(e) => set('duration', e.target.value)} maxLength={60} placeholder="e.g. 3 months" />
+              </label>
               <label className="field">
                 <span>Year</span>
                 <input type="number" min={1990} max={2100} value={form.year} onChange={(e) => set('year', e.target.value)} />
               </label>
             </div>
             <label className="field">
-              <span>Short description * <small className="muted">({form.summary.length}/200, shown on the project card)</small></span>
+              <span>Project link <small className="muted">(optional; adds a "Visit project" button to the project's page)</small></span>
+              <input
+                type="text"
+                inputMode="url"
+                value={form.link}
+                onChange={(e) => set('link', e.target.value)}
+                onBlur={() => form.link && set('link', fullUrl(form.link))}
+                maxLength={490}
+                placeholder="https://example.com"
+              />
+            </label>
+            <label className="field">
+              <span>Short description * <small className="muted">({form.summary.length}/200, shown at the top of the project's page)</small></span>
               <textarea rows={2} value={form.summary} onChange={(e) => set('summary', e.target.value)} maxLength={200} required />
             </label>
             <label className="field">
@@ -188,15 +222,16 @@ export default function WorkEditPage() {
           </section>
 
           <section className="card">
-            <h2>Gallery</h2>
-            <GalleryField value={form.gallery} onChange={(v) => set('gallery', v)} />
+            <h2>Project images (gallery)</h2>
+            <p className="muted small">Shown on the project's own page, in this order. The cover image is added separately.</p>
+            <GalleryField value={form.gallery} onChange={(v) => set('gallery', v)} onAdd={addToGallery} />
           </section>
         </div>
 
         <div className="col side">
           <section className="card">
             <h2>Cover image</h2>
-            <CoverImageField value={form.coverImage} onChange={(v) => set('coverImage', v)} />
+            <CoverImageField value={form.coverImage} onChange={(v) => set('coverImage', v)} onExtra={addToGallery} galleryCount={form.gallery.length} />
           </section>
 
           <section className="card">

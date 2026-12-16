@@ -10,10 +10,12 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsUrl,
   Matches,
   Max,
   MaxLength,
   Min,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator';
 import { PLACEHOLDER_ARTS, WORK_CATEGORIES } from '../../common/constants';
@@ -70,6 +72,18 @@ export class CreateWorkDto {
   @IsString()
   @MaxLength(120)
   client?: string;
+
+  // Optional link to the finished project, e.g. the client's website. Empty = no link.
+  @ValidateIf((o: { link?: string }) => o.link !== undefined && o.link !== '')
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true }, { message: 'Project link must be a full web address, e.g. https://example.com' })
+  @MaxLength(500)
+  link?: string;
+
+  // How long the project took, as text, e.g. "3 months".
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  duration?: string;
 
   @IsOptional()
   @IsInt()
